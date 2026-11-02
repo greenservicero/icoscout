@@ -447,11 +447,15 @@ function riquadri() {
           f: function (c) { return num(rispSettore(c, cfg.settore), 1); },
           /* 05/10/2026: con THDv >= 5 % (fase peggiore) la norma VDE non si applica */
           cl: function (c) { var a = thdVFasi(c);
-               return a.length && Math.max.apply(null, a.map(function (x) { return x.v; })) >= 5 ? "bad" : ""; },
+               /* 02/11/2026: arancione 5-8 %, rosso oltre 8 % (EN 50160) */
+               var t = a.length ? Math.max.apply(null, a.map(function (x) { return x.v; })) : NaN;
+               return !(t >= 5) ? "" : t > 8 ? "bad" : "warn"; },
           n: function (c) { var a = thdVFasi(c);
                /* 06/10/2026: con THDv >= 5 % si avvisa che la norma VDE non si applica */
                var t = a.length ? Math.max.apply(null, a.map(function (x) { return x.v; })) : NaN;
-               return (t >= 5 ? "THDv " + num(t, 1) + " % ≥ 5 %: norma non applicabile · " : "") + notaRisparmio(c); } }
+               /* 02/11/2026: il giudizio VDE e' sull'intera misura, non sul singolo campione */
+               return (t > 8 ? "THDv " + num(t, 1) + " % > 8 % EN 50160 · rete da verificare · " :
+                       t >= 5 ? "THDv " + num(t, 1) + " % ≥ 5 % ora · giudizio a fine misura · " : "") + notaRisparmio(c); } }
       : { k: "Risparmio indicativo VDE", u: "",
           f: function () { return "—"; },
           n: function () { return "firmware senza calcolo VDE"; } },

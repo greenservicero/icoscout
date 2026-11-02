@@ -7,7 +7,7 @@
    Quando modifichi index.html o app.js, alza il numero di VERSIONE:
    altrimenti il telefono continua a mostrare la copia vecchia.
    ===================================================================== */
-var VERSIONE = "cruscotto-fv-v48";   // 18/10/2026: app.js?v=48, il telefono scarica sempre l'app.js nuovo
+var VERSIONE = "cruscotto-fv-v49";   // 02/11/2026: scritta THDv a due livelli (arancione 5-8 %, rosso oltre 8 %). Prima v48 (18/10)
 // v47:   // 18/10/2026: utente predefinito ferdinando; ?completo non cancella piu' la password
 // v46:   // 17/10/2026 notte: invio ogni 30 s, avviso "nessun dato" a 75 s
 // v45: 17/10/2026 sera: Coefficienti VDE sempre visibile, settore in attesa al cambio strumento
@@ -17,7 +17,7 @@ var VERSIONE = "cruscotto-fv-v48";   // 18/10/2026: app.js?v=48, il telefono sca
 var GUSCIO = [
   "./",
   "index.html",
-  "app.js?v=48",
+  "app.js?v=49",
   "mqtt.min.js",
   "manifest.webmanifest",
   "icona-192.png",
