@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICO Scout – Quattro strumenti</title>
+<style>
+/* ===================================================================
+   Token di colore. Chiari di default, scuri sia da impostazione di
+   sistema sia dall'interruttore in pagina.
+   I colori delle serie vengono dalla tavolozza validata: blu, arancio,
+   acqua — i tre slot che superano tutti i controlli di distinguibilita'
+   anche per chi ha una carenza nella visione dei colori.
+   =================================================================== */
+:root {
+  color-scheme: light;
+  --surface-0:      #f4f5f3;
+  --surface-1:      #fcfcfb;
+  --surface-2:      #eceee9;
+  --border:         #dcdfd9;
+  --border-strong:  #c3c8bf;
+  --text-primary:   #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted:     #83827c;
+  --accent:         #14532d;
+  --grid:           #e6e8e3;
+  --series-1:       #2a78d6;
+  --series-2:       #eb6834;
+  --series-3:       #1baf7a;
+  --ok:             #1a7f45;
+  --warn:           #b06d00;
+  --bad:            #c0392f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-0:      #121211;
+    --surface-1:      #1a1a19;
+    --surface-2:      #232322;
+    --border:         #33332f;
+    --border-strong:  #4a4a45;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted:     #8d8c83;
+    --accent:         #6ab98a;
+    --grid:           #2b2b28;
+    --series-1:       #3987e5;
+    --series-2:       #d95926;
+    --series-3:       #199e70;
+    --ok:             #4cb072;
+    --warn:           #d9a441;
+    --bad:            #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0:      #121211;
+  --surface-1:      #1a1a19;
+  --surface-2:      #232322;
+  --border:         #33332f;
+  --border-strong:  #4a4a45;
+  --text-primary:   #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted:     #8d8c83;
+  --accent:         #6ab98a;
+  --grid:           #2b2b28;
+  --series-1:       #3987e5;
+  --series-2:       #d95926;
+  --series-3:       #199e70;
+  --ok:             #4cb072;
+  --warn:           #d9a441;
+  --bad:            #e66767;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--surface-0); color: var(--text-primary);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1360px; margin: 0 auto; padding-block: 20px; padding-inline: 18px; }
+
+/* ---------- intestazione ---------- */
+header { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+h1 { font-size: 19px; margin: 0 0 2px; letter-spacing: -0.01em; }
+/* Logo GenEthic accanto al titolo. Il PNG ha lo sfondo trasparente; la scritta
+   "Ethic" e' grigio scuro, quindi nel tema scuro il logo sta su una targhetta
+   chiara, altrimenti sparirebbe sullo sfondo. */
+.titolo { display: flex; align-items: center; gap: 12px; margin: 0 0 2px; }
+.titolo h1 { margin: 0; font-size: 29px; line-height: 1.15; }
+.titolo h1 .cromo-grande { font-size: 46px; }
+/* 05/10/2026 (decisione di Ferdinando): logo ICO tolto dall'intestazione,
+   resta solo il titolo cromato. Per rimetterlo togliere "hidden" dall'<img>. */
+.logo-ico[hidden] { display: none; }
+
+/* 05/10/2026 (decisione di Ferdinando): titolo nello stile della "F" del
+   logo ICO — corsivo pesante con riempimento cromato (acciaio scuro con
+   riflesso chiaro). Nel tema scuro il cromo e' piu' chiaro per restare leggibile. */
+.cromo {
+  display: inline-block; padding-right: .14em; font-style: italic; font-weight: 800; letter-spacing: .01em;
+  background: linear-gradient(180deg, #8f94a2 0%, #e6e8ee 22%, #5a5f6e 46%, #262935 66%, #444958 84%, #8a8f9d 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.18));
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cromo {
+  background-image: linear-gradient(180deg, #ffffff 0%, #d5d9e1 30%, #8a8fa0 52%, #b9bec9 78%, #f1f3f6 100%);
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); } }
+:root[data-theme="dark"] .cromo {
+  background-image: linear-gradient(180deg, #ffffff 0%, #d5d9e1 30%, #8a8fa0 52%, #b9bec9 78%, #f1f3f6 100%);
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); }
+
+/* Marchio ICO POWER in forma di testo (29/09/2026). Se arriva il logo
+   ufficiale in PNG o SVG, si rimette un <img class="logo"> al posto dello span. */
+.marchio { font-weight: 800; font-size: 21px; letter-spacing: 0.06em; color: var(--text-primary);
+           border: 2px solid currentColor; border-radius: 6px; padding: 1px 8px; line-height: 1.25; white-space: nowrap; }
+/* Logo ICO (03/10/2026): marchio cromato su fondo bianco, ripulito
+   dall'ora del video. Il fondo bianco fa da targhetta anche col tema scuro. */
+.logo-ico { display: block; width: auto; border-radius: 6px; flex: none; }
+.logo-ico { height: 42px; }
+.logo { height: 29px; width: auto; display: block; border-radius: 6px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo { background: #f4f6f3; height: 37px; padding: 4px 8px; } }
+:root[data-theme="dark"] .logo { background: #f4f6f3; height: 37px; padding: 4px 8px; }
+.sub { color: var(--text-secondary); font-size: 12.5px; margin: 0; }
+
+/* 07/10/2026 (decisione di Ferdinando): titolo e sottotitolo dentro un
+   rettangolo a fondo verdino (giallo provato e scartato). Il verdino resta uguale anche nel tema scuro, e
+   dentro la targa il cromo resta quello scuro: quello chiaro del tema scuro
+   sul verdino non si leggerebbe. */
+.targa { background: #d4efc6; border: 1px solid #9fcc8b; border-radius: 8px;
+         padding: 8px 18px 10px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.targa .cromo, :root[data-theme="dark"] .targa .cromo {
+  background-image: linear-gradient(180deg, #8f94a2 0%, #e6e8ee 22%, #5a5f6e 46%, #262935 66%, #444958 84%, #8a8f9d 100%);
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.18)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .targa .cromo {
+  background-image: linear-gradient(180deg, #8f94a2 0%, #e6e8ee 22%, #5a5f6e 46%, #262935 66%, #444958 84%, #8a8f9d 100%);
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.18)); } }
+.targa .sub { color: #2f4228; }
+.right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600;
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-strong);
+  background: var(--surface-1); color: var(--text-secondary); white-space: nowrap;
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-muted); flex: none; }
+.pill.on  { color: var(--ok);  border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); }
+.pill.on .dot  { background: var(--ok); animation: beat 2s ease-in-out infinite; }
+.pill.off { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); }
+.pill.off .dot { background: var(--bad); }
+.pill.wait .dot { background: var(--warn); animation: beat 1s ease-in-out infinite; }
+@keyframes beat { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none !important } }
+
+button, select, input {
+  font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border-strong); border-radius: 7px; padding: 6px 10px; cursor: pointer;
+}
+input { cursor: text; }
+button:hover, select:hover { border-color: var(--text-muted); }
+button.pri { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.pri:hover { filter: brightness(1.12); }
+
+/* ---------- pannello connessione ---------- */
+.conn {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 16px;
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+}
+.fld { display: flex; flex-direction: column; gap: 4px; }
+.fld label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; }
+.fld input { min-width: 130px; }
+.fld input.wide { min-width: 250px; }
+.msg { flex: 1 1 100%; font-size: 12.5px; color: var(--text-secondary); margin: 0; }
+.msg.err { color: var(--bad); }
+
+/* 10/10/2026: cliente in prova, registrato sulla SD */
+.cli { align-items: flex-end; }
+.cli .fld input#cliente { min-width: 300px; }
+.cli .pill { align-self: flex-end; margin-bottom: 1px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) { .cli .fld, .cli .fld input#cliente { min-width: 0; width: 100%; } }
+
+/* ---------- riquadri di sintesi ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 11px; margin-bottom: 18px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .k { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; margin-bottom: 5px; }
+.tile .v { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tile .u { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+.tile .n { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+/* ---------- griglia dei grafici ---------- */
+/* 08/10/2026 (decisione di Ferdinando): grafici a tutta larghezza, uno sopra l'altro
+   (prima erano su due colonne). Per tornare alle due colonne:
+   grid-template-columns: repeat(2, minmax(0, 1fr)) e sotto i 900 px 1fr. */
+.charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.card[hidden] { display: none; }
+.tile .v.bad, .tile .v.bad + .n { color: var(--bad, #c62828); }
+/* 02/11/2026: arancione = THDv tra 5 e 8 % (condizione VDE da valutare sull'intera misura) */
+.tile .v.warn, .tile .v.warn + .n { color: var(--warn, #b06d00); }
+/* 08/10/2026 (richiesta di Ferdinando): scritte dei riquadri centrate.
+   Il titolo occupa sempre lo spazio di due righe, centrato in verticale:
+   cosi' i valori grandi stanno tutti alla stessa altezza anche quando un
+   titolo va a capo (Risparmio indicativo VDE, Inizio elaborazione). */
+.tile { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.tile .k { min-height: 2.6em; display: flex; align-items: center; justify-content: center; line-height: 1.3; }
+.tile .n { line-height: 1.4; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 15px 10px; position: relative; }
+.card h2 { font-size: 14px; margin: 0 0 1px; font-weight: 650; }
+.card .cap { font-size: 11.5px; color: var(--text-muted); margin: 0 0 9px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 6px; }
+.lg { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+.sw { width: 13px; height: 3px; border-radius: 2px; flex: none; }
+.plot { width: 100%; display: block; overflow: visible; }
+.tip {
+  position: absolute; pointer-events: none; opacity: 0; transition: opacity .1s;
+  background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 7px;
+  padding: 7px 9px; font-size: 12px; z-index: 5; white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0,0,0,.14); font-variant-numeric: tabular-nums;
+}
+.tip .th { color: var(--text-muted); font-size: 11px; margin-bottom: 4px; }
+.tip .tr { display: flex; align-items: center; gap: 6px; }
+.tip .tr b { margin-left: auto; font-weight: 600; }
+.empty { color: var(--text-muted); font-size: 13px; text-align: center; padding: 42px 0 46px; }
+
+/* ---------- tabella ---------- */
+.tblwrap { margin-top: 16px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 15px; }
+.tblscroll { overflow-x: auto; }
+.tblhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 6px; }
+.tblhead label { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.tblhead select { font: inherit; font-size: 12.5px; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border-strong);
+                  background: var(--surface-0); color: var(--text-primary); }
+.tblnota { margin: 0 0 8px; font-size: 11.5px; color: var(--text-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th { text-align: right; padding: 6px 9px; color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+td { text-align: right; padding: 5px 9px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+footer { margin-top: 22px; color: var(--text-muted); font-size: 11.5px; line-height: 1.7; }
+footer code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+
+/* ===================================================================
+   18/10/2026: griglia a 4 strumenti (cruscotto-griglia.html).
+   Stessi token di colore del cruscotto singolo; qui solo la disposizione.
+   =================================================================== */
+.barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px;
+         background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.barra .msg { flex: 1 1 100%; }
+.griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .griglia { grid-template-columns: minmax(0, 1fr); } }
+.quarto { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+          padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 10px; min-height: 300px; }
+.quarto.spento { opacity: .55; }
+.q-testa { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.q-nome { font-size: 20px; font-weight: 750; letter-spacing: -0.01em; margin: 0; }
+.q-nome small { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 6px; letter-spacing: .02em; }
+.q-testa .spazio { flex: 1; }
+.q-info { font-size: 12.5px; color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.q-info b { color: var(--text-primary); font-weight: 600; }
+.q-valori { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .q-valori { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.q-valori .tile { padding: 10px 11px; }
+.q-valori .tile .v { font-size: 24px; }
+.q-traccia { display: flex; flex-direction: column; gap: 4px; }
+.q-graf { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 6px; }
+.q-graf .et { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 600; line-height: 1.2; }
+.q-graf svg { display: block; width: 100%; height: 58px; }
+.q-graf .vuoto { height: 58px; font-size: 11.5px; }
+.q-log[hidden] { display: none; }
+.q-piede-t { display: contents; }
+.q-piede button { font-size: 11.5px; padding: 1px 8px; margin-left: auto; }
+.q-piede { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--text-muted);
+           font-variant-numeric: tabular-nums; border-top: 1px solid var(--border); padding-top: 8px; }
+.q-piede .vecchio { color: var(--bad); font-weight: 600; }
+.q-log { font: 11.5px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--text-secondary);
+         background: var(--surface-2); border-radius: 8px; padding: 7px 9px; max-height: 92px; overflow-y: auto;
+         white-space: pre-wrap; word-break: break-word; }
+.q-log b { color: var(--text-muted); font-weight: 600; }
+.vuoto { color: var(--text-muted); font-size: 12.5px; display: flex; align-items: center; justify-content: center; height: 64px;
+         border: 1px dashed var(--border); border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="targa">
+    <div class="titolo">
+      <h1><span class="cromo cromo-grande">ICO Scout</span> <span class="cromo">– Quattro strumenti</span></h1>
+    </div>
+    <p class="sub">ICO Power — vista d'insieme in sola lettura · un riquadro per strumento</p>
+  </div>
+  <div class="right">
+    <button id="tema" title="Chiaro / scuro">Tema</button>
+  </div>
+</header>
+
+<div class="barra">
+  <div class="fld"><label for="eUtente">Utente</label><input id="eUtente" autocomplete="off" placeholder="utente EMQX"></div>
+  <div class="fld"><label for="ePwd">Password</label><input id="ePwd" type="password" autocomplete="off"></div>
+  <button id="eSalva" class="pri">Collega</button>
+  <div class="fld"><label for="finG">Grafici</label><select id="finG">
+    <option value="900000">Ultimi 15 minuti</option><option value="3600000" selected>Ultima ora</option>
+    <option value="21600000">Ultime 6 ore</option><option value="57600000">Ultime 16 ore</option></select></div>
+  <p class="msg" id="msgBarra">Scrivi la password e premi Collega: resta memorizzata in questo browser. Chiudi la pagina quando non ti serve: ogni pagina aperta consuma traffico del broker.</p>
+</div>
+
+<div class="griglia" id="griglia"></div>
+
+<footer>
+  Sola lettura: questa pagina non invia nulla agli strumenti. <b>Vista completa</b> apre il cruscotto del singolo strumento
+  (grafici più grandi, tabella). I dati arrivano ogni 30 secondi; un riquadro diventa rosso se non riceve nulla da oltre
+  75 secondi. «In attesa del primo campione» vuol dire che lo strumento è spento o non collegato a internet, non che la pagina
+  ha un problema. Le scelte dei riquadri e la password restano memorizzate in questo browser.
+</footer>
+
+</div>
+
+<script src="mqtt.min.js"></script>
+<script>
+"use strict";
+/* ===================================================================
+   27/11/2026: COPIA ONLINE (GitHub Pages, accanto all'app telefono),
+   derivata da strumenti\cruscotto-griglia.html del PC. Differenze:
+   - solo EMQX (niente «Casa»: il Mosquitto del PC da fuori non si raggiunge);
+   - utente e password sono gli stessi dell'app (chiave cruscottofv.cfg),
+     cosi' chi ha gia' l'app sullo stesso browser non li riscrive;
+   - ?lettura=Nome imposta l'utente e la sola lettura, come nell'app;
+   - «Vista completa» apre l'app (./?unita=N), che resta in sola lettura
+     se cosi' e' memorizzata; MAI il cruscotto PC con i comandi;
+   - nessuna password nel file.
+   ===================================================================
+   18/10/2026: griglia a 4 strumenti ICO Scout, in SOLA LETTURA.
+   - Ogni riquadro sceglie il broker: locale (Mosquitto sul PC, ws 9001),
+     emqx (EMQX Cloud, wss 8084 /mqtt) o spento.
+   - Un solo collegamento per broker, condiviso dai riquadri che lo usano;
+     il topic indica a quale riquadro va il messaggio.
+   - Il risparmio mostrato e' quello calcolato dallo strumento (risp_pct,
+     con il suo settore): qui NON c'e' una copia della formula VDE.
+   - Nessun publish: settore e cliente si cambiano dalla vista completa.
+   =================================================================== */
+(function () {
+
+var EMQX_HOST = "wc911c25.ala.eu-central-1.emqxsl.com";
+var UNITA = [1, 2, 3, 4];
+var SOGLIA_SILENZIO_MS = 75000;   /* come il cruscotto singolo: invio ogni 30 s */
+var MAX_PUNTI = 2000;             /* per riquadro: circa 16 ore a 30 s */
+var V_FASE_VIVA = 50;
+var FINESTRA_TRACCIA_MS = 3600000; /* 18/10/2026: finestra dei grafici, scelta in alto */
+try { var fm = parseInt(localStorage.getItem("griglia.finestra") || "", 10); if (fm > 0) FINESTRA_TRACCIA_MS = fm; } catch (e) {}
+
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) {
+  return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function finito(x) { return typeof x === "number" && isFinite(x); }
+function num(x, d) { return finito(x) ? x.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—"; }
+function due(n) { return (n < 10 ? "0" : "") + n; }
+function ora(ms) { var d = new Date(ms); return due(d.getHours()) + ":" + due(d.getMinutes()) + ":" + due(d.getSeconds()); }
+function durata(ms) {
+  var s = Math.round(ms / 1000);
+  if (s < 60) return s + " s";
+  var m = Math.floor(s / 60); if (m < 60) return m + " min " + (s % 60) + " s";
+  var h = Math.floor(m / 60); return h + " h " + (m % 60) + " min";
+}
+function nn(n) { return (n < 10 ? "0" : "") + n; }
+function topicDi(n) { return "icopower/impianto" + nn(n) + "/analizzatore"; }
+function idAtteso(n) { return "datalogger-fv-" + nn(n); }
+
+/* ---------- impostazioni dei riquadri ---------- */
+/* 27/11/2026 (copia online): tutti su Internet di partenza; solo Internet o Spento */
+var scelte = { 1: "emqx", 2: "emqx", 3: "emqx", 4: "emqx" };
+try {
+  var mem = JSON.parse(localStorage.getItem("griglia.online.broker") || "null");
+  if (mem) UNITA.forEach(function (n) { if (/^(emqx|spento)$/.test(mem[n])) scelte[n] = mem[n]; });
+} catch (e) {}
+function salvaScelte() { try { localStorage.setItem("griglia.online.broker", JSON.stringify(scelte)); } catch (e) {} }
+
+/* 27/11/2026: credenziali condivise con l'app (stessa chiave, stesso sito) */
+var CHIAVE_APP = "cruscottofv.cfg";
+function leggiApp() {
+  try { var o = JSON.parse(localStorage.getItem(CHIAVE_APP) || "null"); if (o && typeof o === "object") return o; } catch (e) {}
+  return {};
+}
+function scriviApp(o) { try { localStorage.setItem(CHIAVE_APP, JSON.stringify(o)); } catch (e) {} }
+(function () {      /* ?lettura=Nome: come nell'app, poi l'indirizzo si ripulisce */
+  try {
+    var q = new URLSearchParams(location.search), chi = q.get("lettura");
+    if (chi) {
+      var o = leggiApp();
+      if (o.user !== chi) o.pass = "";
+      o.user = chi; o.sola = "1"; scriviApp(o);
+      history.replaceState(null, "", location.pathname);
+    }
+  } catch (e) {}
+})();
+function credenzialiEmqx() {
+  var o = leggiApp();
+  return o.user && o.pass ? { utente: o.user, pwd: o.pass } : null;
+}
+function solaLettura() { return leggiApp().sola === "1"; }
+
+/* ---------- dati per strumento ---------- */
+var dati = {};
+UNITA.forEach(function (n) { dati[n] = nuoviDati(); });
+function nuoviDati() { return { campioni: [], ultimo: null, ultimoArrivo: 0, ricevuti: 0, cliente: null, log: [] }; }
+var MAX_LOG = 6;   /* 18/10/2026: ultime righe di log dello strumento */
+
+/* ---------- collegamenti (uno per broker) ---------- */
+var conn = { emqx: null };     /* { client, stato, testo } */
+
+function urlDi(tipo) { return "wss://" + EMQX_HOST + ":8084/mqtt"; }   /* 27/11/2026: copia online, solo EMQX */
+
+function unitaSu(tipo) { return UNITA.filter(function (n) { return scelte[n] === tipo; }); }
+
+function apri(tipo) {
+  if (conn[tipo] || !unitaSu(tipo).length) return;
+  var opz = { clientId: "griglia-" + Math.random().toString(16).slice(2, 8), reconnectPeriod: 5000,
+              connectTimeout: 8000, clean: true };
+  var c = { client: null, stato: "wait", testo: "Connessione…" };
+  if (tipo === "emqx") {
+    var cr = credenzialiEmqx();
+    if (!cr) { conn[tipo] = { client: null, stato: "off", testo: "Manca la password (in alto)" }; return; }
+    opz.username = cr.utente; opz.password = cr.pwd || "";
+  }
+  conn[tipo] = c;
+  try { c.client = mqtt.connect(urlDi(tipo), opz); }
+  catch (e) { c.stato = "off"; c.testo = "Errore: " + e.message; return; }
+  c.client.on("connect", function () {
+    c.stato = "on"; c.testo = "Collegato";
+    unitaSu(tipo).forEach(function (n) { abbona(c.client, n); });
+  });
+  c.client.on("reconnect", function () { c.stato = "wait"; c.testo = "Riconnessione…"; });
+  c.client.on("offline",   function () { c.stato = "off";  c.testo = "Broker non raggiungibile"; });
+  c.client.on("error",     function (e) {
+    var m = String(e && e.message || e);
+    c.stato = "off";
+    c.testo = /not authorized|bad user|password/i.test(m) ? "Utente o password non accettati" : "Errore: " + m;
+    if (/not authorized|bad user|password/i.test(m)) { try { c.client.end(true); } catch (x) {} }   /* non insiste a vuoto */
+  });
+  c.client.on("message", function (t, payload) { ricevi(tipo, t, payload); });
+}
+function chiudi(tipo) {
+  var c = conn[tipo]; conn[tipo] = null;
+  if (c && c.client) { try { c.client.end(true); } catch (e) {} }
+}
+function abbona(client, n) {
+  client.subscribe(topicDi(n), { qos: 0 });
+  client.subscribe(topicDi(n) + "/cliente/attivo", { qos: 1 });
+  client.subscribe(topicDi(n) + "/log", { qos: 0 });   /* 18/10/2026 */
+}
+function disabbona(client, n) {
+  client.unsubscribe(topicDi(n)); client.unsubscribe(topicDi(n) + "/cliente/attivo"); client.unsubscribe(topicDi(n) + "/log");
+}
+
+function cambiaBroker(n, nuovo) {
+  var vecchio = scelte[n];
+  if (vecchio === nuovo) return;
+  var cv = conn[vecchio];
+  if (cv && cv.client && cv.client.connected) disabbona(cv.client, n);
+  scelte[n] = nuovo; salvaScelte();
+  dati[n] = nuoviDati();
+  if (vecchio !== "spento" && !unitaSu(vecchio).length) chiudi(vecchio);
+  if (nuovo !== "spento") {
+    var cn = conn[nuovo];
+    if (cn && cn.client) { if (cn.client.connected) abbona(cn.client, n); }
+    else { chiudi(nuovo); apri(nuovo); }
+  }
+  costruisci(n); aggiorna(n);
+}
+
+function ricevi(tipo, topic, payload) {
+  var n = null;
+  UNITA.forEach(function (u) { if (scelte[u] === tipo && topic.indexOf(topicDi(u)) === 0) n = u; });
+  if (n === null) return;
+  var d = dati[n], testo = payload.toString();
+  if (topic === topicDi(n) + "/cliente/attivo") { d.cliente = testo; aggiorna(n); return; }
+  if (topic === topicDi(n) + "/log") {
+    d.log.push({ t: Date.now(), s: testo }); if (d.log.length > MAX_LOG) d.log.shift();
+    var el = $("l" + n);
+    if (el) el.innerHTML = d.log.slice().reverse().map(function (r) { return "<b>" + ora(r.t) + "</b> " + esc(r.s); }).join("\n");
+    return;
+  }
+  if (topic !== topicDi(n)) return;
+  var c; try { c = JSON.parse(testo); } catch (e) { return; }
+  var adesso = Date.now();
+  c._t = finito(c.ts) && c.ts > 1600000000 ? c.ts * 1000 : adesso;
+  c._vm = vMedia(c);
+  d.campioni.push(c); if (d.campioni.length > MAX_PUNTI) d.campioni.shift();
+  d.ultimo = c; d.ultimoArrivo = adesso; d.ricevuti++;
+  aggiorna(n); traccia(n);
+}
+
+function vMedia(c) {
+  var v = [c.v_l1, c.v_l2, c.v_l3].filter(function (x) { return finito(x) && x > V_FASE_VIVA; });
+  return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : NaN;
+}
+function maxThdV(c) {
+  var a = [c.thd_v_l1, c.thd_v_l2, c.thd_v_l3].filter(finito);
+  return a.length ? Math.max.apply(null, a) : NaN;
+}
+
+/* 02/11/2026 (richiesta di Ferdinando): nota del riquadro THD al posto di
+   "fase peggiore". Prima versione (presa monofase / piu' alta su Lx · soglia 5 %)
+   sostituita alle 13:55 con la formula C scelta da Ferdinando. Il valore resta
+   il massimo delle tre fasi. */
+function notaThd() { return "massimo tra le fasi"; }
+
+/* ---------- disegno ---------- */
+function costruisci(n) {
+  var q = $("q" + n);
+  q.className = "quarto" + (scelte[n] === "spento" ? " spento" : "");
+  q.innerHTML =
+    '<div class="q-testa">' +
+      '<h2 class="q-nome" title="' + esc(topicDi(n)) + '">ICO Scout ' + nn(n) + '</h2>' +
+      '<span class="pill wait" id="p' + n + '"><span class="dot"></span><span id="pt' + n + '">—</span></span>' +
+      '<span class="spazio"></span>' +
+      '<select id="b' + n + '" title="Broker da cui leggere questo strumento">' +
+        '<option value="emqx">Acceso</option>' +
+        '<option value="spento">Spento</option>' +
+      '</select>' +
+      '<button id="v' + n + '" title="Apre il cruscotto completo di questo strumento in una nuova scheda">Vista completa</button>' +
+    '</div>' +
+    '<div class="q-info" id="i' + n + '"></div>' +
+    '<div class="q-valori" id="t' + n + '"></div>' +
+    '<div class="q-traccia" id="g' + n + '"></div>' +
+    '<div class="q-piede"><span class="q-piede-t" id="f' + n + '"></span>' +
+      (scelte[n] === "spento" ? '' : '<button type="button" data-log="' + n + '" id="bl' + n + '">Log</button>') + '</div>' +
+    '<div class="q-log" id="l' + n + '" hidden title="Ultime righe di log dello strumento (riga «Stato» ogni 5 minuti; avvio, cambi di rete)">' +
+      (scelte[n] === "spento" ? "—" : "Log dello strumento: in attesa (riga «Stato» ogni 5 minuti)") + '</div>';
+  $("b" + n).value = scelte[n];
+  $("b" + n).addEventListener("change", function () { cambiaBroker(n, this.value); });
+  $("v" + n).disabled = scelte[n] === "spento";
+  $("v" + n).addEventListener("click", function () {
+    /* 27/11/2026: l'app online, mai il cruscotto PC con i comandi */
+    window.open("./?unita=" + n, "_blank");
+  });
+  traccia(n);
+}
+
+function statoDi(n) {
+  if (scelte[n] === "spento") return ["", "Spento"];
+  var c = conn[scelte[n]];
+  if (!c) return ["wait", "Connessione…"];
+  if (c.stato !== "on") return [c.stato, c.testo];
+  var d = dati[n];
+  if (!d.ricevuti) return ["wait", "In attesa del primo campione"];
+  var eta = Date.now() - d.ultimoArrivo;
+  if (eta > SOGLIA_SILENZIO_MS) return ["off", "Nessun dato da " + durata(eta)];
+  return ["on", "Collegato"];
+}
+
+function tile(k, v, u, nota, cl) {
+  return '<div class="tile"><div class="k">' + esc(k) + '</div>' +
+         '<div class="v' + (cl ? " " + cl : "") + '">' + v + (u && v !== "—" ? '<span class="u">' + u + '</span>' : '') + '</div>' +
+         '<div class="n">' + esc(nota) + '</div></div>';
+}
+
+function aggiorna(n) {
+  var s = statoDi(n), d = dati[n], c = d.ultimo;
+  var p = $("p" + n); if (!p) return;
+  p.className = "pill " + s[0]; $("pt" + n).textContent = s[1];
+
+  var info = [];
+  if (c) {
+    info.push("Settore: <b>" + esc(c.settore || "—") + "</b>" + (finito(c.beta) ? " (β " + num(c.beta, 3) + ")" : ""));
+    if (c.id && c.id !== idAtteso(n)) info.push('<b style="color:var(--bad)">ID inatteso: ' + esc(c.id) + '</b>');
+  }
+  if (d.cliente !== null) info.push("Sulla SD: <b>" + esc(d.cliente === "-" || d.cliente === "" ? "nessun cliente" : d.cliente) + "</b>");
+  $("i" + n).innerHTML = info.join("") ? info.map(function (x) { return "<span>" + x + "</span>"; }).join("") :
+    "<span>" + (scelte[n] === "spento" ? "Riquadro spento: scegli Acceso per vederlo." : "Nessun dato ricevuto da questo strumento.") + "</span>";
+
+  var thd = c ? maxThdV(c) : NaN, alto = finito(thd) && thd >= 5;
+  /* 02/11/2026: arancione 5-8 %, rosso oltre 8 % (EN 50160) */
+  var molto = finito(thd) && thd > 8, liv = molto ? "bad" : alto ? "warn" : "";
+  var fasi = c ? [c.v_l1, c.v_l2, c.v_l3].filter(function (x) { return finito(x) && x > V_FASE_VIVA; }) : [];
+  var sq = fasi.length > 1 ? Math.max.apply(null, fasi) - Math.min.apply(null, fasi) : NaN;
+  var ris = c ? c.risp_pct : NaN, tg = c ? c.taglio_v : NaN;
+  var notaR = !c ? "" : molto ? "THDv > 8 % EN 50160 · rete da verificare" : alto ? "THDv ≥ 5 % ora · giudizio a fine misura" :
+              (finito(tg) ? (tg > 0 ? "taglio " + tg + " V" : "bypass") : "—");
+  $("t" + n).innerHTML =
+    tile("Tensione media", c ? num(c._vm, 1) : "—", "V", c ? "squilibrio " + num(sq, 1) + " V" : "") +
+    tile("THD tensione", c ? num(thd, 1) : "—", "%", c ? notaThd(c, fasi, sq) : "", liv) +
+    tile("Risparmio indicativo", c ? num(ris, 1) : "—", "%", notaR, liv) +
+    tile("Frequenza", c ? num(c.freq_hz, 2) : "—", "Hz", c ? "nominale 50,00" : "");
+
+  var piede = [];
+  if (c) {
+    var eta = Date.now() - d.ultimoArrivo;
+    piede.push('<span' + (eta > SOGLIA_SILENZIO_MS ? ' class="vecchio"' : '') + '>Ultimo campione ' +
+               ora(d.ultimoArrivo) + ' (' + durata(eta) + ' fa)</span>');
+  }
+  piede.push("<span>" + d.ricevuti + " campioni</span>");
+  $("f" + n).innerHTML = piede.join("");
+  $("v" + n).disabled = scelte[n] === "spento";
+}
+
+function traccia(n) {
+  /* 18/10/2026: tre grafici piccoli per riquadro, come nel cruscotto:
+     tensione media, THD di tensione (fase peggiore, con la soglia 5 %), risparmio. */
+  var host = $("g" + n); if (!host) return;
+  var adesso = Date.now();
+  var pts = dati[n].campioni.filter(function (c) { return c._t >= adesso - FINESTRA_TRACCIA_MS; });
+  var serie = [
+    { et: "Tensione",  u: " V", d: 1, col: "var(--series-1)", v: function (c) { return c._vm; }, min: 1 },
+    { et: "THD V",     u: " %", d: 1, col: "var(--series-2)", v: function (c) { return maxThdV(c); }, min: 1, soglia: 5 },
+    { et: "Risparmio", u: " %", d: 1, col: "var(--series-3)", v: function (c) { return c.risp_pct; }, min: 0.5 }
+  ];
+  host.innerHTML = serie.map(function (s) {
+    return '<div class="q-graf"><div class="et">' + s.et + '</div>' + svgSerie(host, pts, s, adesso, n) + '</div>';
+  }).join("");
+}
+function svgSerie(host, tutti, s, adesso, n) {
+  var pts = tutti.filter(function (c) { return finito(s.v(c)); });
+  if (pts.length < 2) return '<div class="vuoto">' + (scelte[n] === "spento" ? "—" : "servono almeno 2 campioni") + '</div>';
+  var W = Math.max((host.clientWidth || 400) - 80, 160), H = 58, mL = 2, mR = 50, mT = 5, mB = 5;
+  var vs = pts.map(s.v);
+  var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+  if (s.soglia !== undefined && hi >= s.soglia - 1) hi = Math.max(hi, s.soglia);
+  if (hi - lo < s.min) { var m = (hi + lo) / 2; lo = m - s.min / 2; hi = m + s.min / 2; }
+  if (s.u === " %" && lo < 0) { hi -= lo; lo = 0; }   /* THD e risparmio non scendono sotto zero */
+  var t0 = adesso - FINESTRA_TRACCIA_MS, t1 = Math.max(adesso, t0 + 1);
+  var x = function (t) { return mL + (t - t0) / (t1 - t0) * (W - mL - mR); };
+  var y = function (v) { return mT + (hi - v) / (hi - lo) * (H - mT - mB); };
+  /* linea spezzata dove mancano campioni per oltre 3 minuti */
+  var d = "", prec = null;
+  pts.forEach(function (c) {
+    d += (prec === null || c._t - prec > 180000 ? "M" : "L") + x(c._t).toFixed(1) + " " + y(s.v(c)).toFixed(1) + " ";
+    prec = c._t;
+  });
+  var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + s.et + '">' +
+    '<line x1="' + mL + '" x2="' + (W - mR) + '" y1="' + y(hi).toFixed(1) + '" y2="' + y(hi).toFixed(1) + '" stroke="var(--grid)"/>' +
+    '<line x1="' + mL + '" x2="' + (W - mR) + '" y1="' + y(lo).toFixed(1) + '" y2="' + y(lo).toFixed(1) + '" stroke="var(--grid)"/>';
+  if (s.soglia !== undefined && s.soglia <= hi && s.soglia >= lo)
+    g += '<line x1="' + mL + '" x2="' + (W - mR) + '" y1="' + y(s.soglia).toFixed(1) + '" y2="' + y(s.soglia).toFixed(1) +
+         '" stroke="var(--bad)" stroke-dasharray="4 3" stroke-width="1"/>';
+  g += '<path d="' + d + '" fill="none" stroke="' + s.col + '" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<text x="' + (W - mR + 5) + '" y="' + (y(hi) + 4).toFixed(1) + '" font-size="10.5" fill="var(--text-muted)">' + num(hi, s.d) + s.u + '</text>' +
+    '<text x="' + (W - mR + 5) + '" y="' + (y(lo) + 4).toFixed(1) + '" font-size="10.5" fill="var(--text-muted)">' + num(lo, s.d) + s.u + '</text>' +
+    '</svg>';
+  return g;
+}
+
+/* ---------- avvio ---------- */
+var g = $("griglia");
+UNITA.forEach(function (n) { var q = document.createElement("section"); q.id = "q" + n; g.appendChild(q); costruisci(n); });
+
+var a0 = leggiApp();
+$("eUtente").value = a0.user || ""; $("ePwd").value = a0.pass || "";
+if (solaLettura()) {        /* utente fisso per i colleghi in sola lettura */
+  $("eUtente").readOnly = true; $("eUtente").title = "Sola lettura";
+}
+$("eSalva").addEventListener("click", function () {
+  var u = $("eUtente").value.trim(), pw = $("ePwd").value;
+  if (!u || !pw) { $("msgBarra").textContent = "Scrivi utente e password."; $("msgBarra").className = "msg err"; return; }
+  var o = leggiApp(); o.user = u; o.pass = pw; scriviApp(o);
+  $("msgBarra").textContent = "Password memorizzata in questo browser; collego i riquadri.";
+  $("msgBarra").className = "msg";
+  chiudi("emqx"); apri("emqx");
+});
+
+apri("emqx");
+$("finG").value = String(FINESTRA_TRACCIA_MS);
+$("finG").addEventListener("change", function () {
+  FINESTRA_TRACCIA_MS = parseInt(this.value, 10);
+  try { localStorage.setItem("griglia.finestra", this.value); } catch (e) {}
+  UNITA.forEach(traccia);
+});
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("button[data-log]");
+  if (!b) return;
+  var el = $("l" + b.getAttribute("data-log")); if (!el) return;
+  el.hidden = !el.hidden; b.textContent = el.hidden ? "Log" : "Nascondi log";
+});
+setInterval(function () { UNITA.forEach(aggiorna); }, 1000);
+setInterval(function () { UNITA.forEach(traccia); }, 30000);
+var rz;
+window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { UNITA.forEach(traccia); }, 160); });
+
+/* tema: stessa memoria del cruscotto singolo */
+try { var t = localStorage.getItem("tema"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+$("tema").addEventListener("click", function () {
+  var r = document.documentElement;
+  var scuro = r.getAttribute("data-theme") === "dark" ||
+              (!r.hasAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+  r.setAttribute("data-theme", scuro ? "light" : "dark");
+  try { localStorage.setItem("tema", scuro ? "light" : "dark"); } catch (e) {}
+});
+
+})();
+</script>
+</body>
+</html>
